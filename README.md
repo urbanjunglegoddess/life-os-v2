@@ -24,5 +24,15 @@ reads from there.
    (page menu → Connections).
 3. Sign in and press **Sync now**.
 
-Only the account in `OWNER_EMAIL` can run a sync. Sign-up pages are removed;
-also turn off new sign-ups in Supabase (Authentication → Sign In / Providers).
+Only the account in `OWNER_EMAIL` can run a sync.
+
+## Accounts
+
+Anyone can sign up at `/auth/sign-up`. Each account only ever sees its own
+rows (row-level security), and only the `OWNER_EMAIL` account can run syncs, so
+other accounts get an empty dashboard.
+
+For confirmation emails to land on the deployed site, set Supabase
+Authentication → URL Configuration: **Site URL** to the production URL, and add
+`https://<production-domain>/**` (and `http://localhost:3000/**` for local
+development) to **Redirect URLs**.
