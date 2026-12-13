@@ -69,9 +69,14 @@ export function toRow(
   };
 }
 
-/** Rows of a database (data source) rather than standalone pages. */
-export function isDatabaseRow(row: Pick<NotionItemRow, "parent_type">): boolean {
-  return row.parent_type === "data_source_id" || row.parent_type === "database_id";
+/** Pages that are rows of a database (data source), not standalone pages. */
+export function isDatabaseRow(
+  row: Pick<NotionItemRow, "object" | "parent_type">,
+): boolean {
+  return (
+    row.object === "page" &&
+    (row.parent_type === "data_source_id" || row.parent_type === "database_id")
+  );
 }
 
 async function searchAll(
@@ -158,6 +163,7 @@ export async function syncNotion(
       const { error } = await supabase
         .from("notion_items")
         .delete()
+        .eq("object", "page")
         .in("parent_type", ["data_source_id", "database_id"]);
       if (error) throw new Error(error.message);
     }
