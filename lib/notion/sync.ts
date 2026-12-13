@@ -6,8 +6,11 @@ import {
 } from "@notionhq/client";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-/** Upper bound on items pulled per sync (most recently edited first). */
-export const MAX_ITEMS = 5000;
+/**
+ * Upper bound on search results scanned per sync. Database rows are skipped
+ * but still count, since Notion search cannot exclude them server-side.
+ */
+export const MAX_SCANNED = 30000;
 const UPSERT_CHUNK = 500;
 
 export type NotionItemRow = {
@@ -66,28 +69,61 @@ export function toRow(
   };
 }
 
-/** Everything the integration can see, most recently edited first. */
-export async function fetchNotionItems(
+/** Rows of a database (data source) rather than standalone pages. */
+export function isDatabaseRow(row: Pick<NotionItemRow, "parent_type">): boolean {
+  return row.parent_type === "data_source_id" || row.parent_type === "database_id";
+}
+
+async function searchAll(
   notion: Client,
+  value: "page" | "data_source",
   syncedAt: string,
-  maxItems = MAX_ITEMS,
-): Promise<{ rows: NotionItemRow[]; truncated: boolean }> {
+  keep: (row: NotionItemRow) => boolean,
+  maxScanned: number,
+): Promise<{ rows: NotionItemRow[]; scanned: number; truncated: boolean }> {
   const rows: NotionItemRow[] = [];
+  let scanned = 0;
   let cursor: string | undefined;
   do {
     const page = await notion.search({
       page_size: 100,
       start_cursor: cursor,
+      filter: { property: "object", value },
       sort: { timestamp: "last_edited_time", direction: "descending" },
     });
+    scanned += page.results.length;
     for (const result of page.results) {
       if (isFullPageOrDataSource(result)) {
-        rows.push(toRow(result, syncedAt));
+        const row = toRow(result, syncedAt);
+        if (keep(row)) rows.push(row);
       }
     }
     cursor = page.has_more ? (page.next_cursor ?? undefined) : undefined;
-  } while (cursor && rows.length < maxItems);
-  return { rows: rows.slice(0, maxItems), truncated: Boolean(cursor) };
+  } while (cursor && scanned < maxScanned);
+  return { rows, scanned, truncated: Boolean(cursor) };
+}
+
+/**
+ * Databases and standalone pages the integration can see, most recently
+ * edited first. Database rows are left out.
+ */
+export async function fetchNotionItems(
+  notion: Client,
+  syncedAt: string,
+  maxScanned = MAX_SCANNED,
+): Promise<{ rows: NotionItemRow[]; truncated: boolean }> {
+  const databases = await searchAll(notion, "data_source", syncedAt, () => true, maxScanned);
+  const pages = await searchAll(
+    notion,
+    "page",
+    syncedAt,
+    (row) => !isDatabaseRow(row),
+    Math.max(0, maxScanned - databases.scanned),
+  );
+  return {
+    rows: [...databases.rows, ...pages.rows],
+    truncated: databases.truncated || pages.truncated,
+  };
 }
 
 /**
@@ -115,6 +151,14 @@ export async function syncNotion(
       const { error } = await supabase
         .from("notion_items")
         .upsert(rows.slice(i, i + UPSERT_CHUNK), { onConflict: "user_id,id" });
+      if (error) throw new Error(error.message);
+    }
+    // Database rows are no longer stored; clear any from earlier syncs.
+    {
+      const { error } = await supabase
+        .from("notion_items")
+        .delete()
+        .in("parent_type", ["data_source_id", "database_id"]);
       if (error) throw new Error(error.message);
     }
     // A complete pass saw everything still shared with the integration, so
