@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/fraunces";
 import "./life.css";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";

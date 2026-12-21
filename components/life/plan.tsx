@@ -409,7 +409,11 @@ function Outcome({ g }: { g: Item }) {
   return (
     <article>
       <h3>{g.title}</h3>
-      <progress max={100} value={Math.max(0, pct)} />
+      <progress
+        aria-label="Outcome progress"
+        max={100}
+        value={Math.max(0, pct)}
+      />
       <p>
         {d.actual} of {d.target} {d.unit} · {pct}% toward outcome
       </p>

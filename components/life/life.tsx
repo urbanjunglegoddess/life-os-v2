@@ -5,7 +5,8 @@ import {
   Layers3,
   BookOpen,
   Plus,
-  Compass,
+  Sparkles,
+  Feather,
   Leaf,
   GraduationCap,
   Wallet,
@@ -39,6 +40,7 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import { LogoutButton } from "@/components/logout-button";
 import { Provider, useLife } from "./store";
 import { Rows, Editor, Detail } from "./records";
+import { Mark, Horizon, Motif } from "./art";
 import { Plan } from "./plan";
 import { Journal, Transfer } from "./private";
 
@@ -116,7 +118,7 @@ function Shell({
     <>
       <aside>
         <div className="brand">
-          <Compass />
+          <Mark />
           Life OS
         </div>
         <nav>
@@ -135,18 +137,25 @@ function Shell({
               </button>
             );
           })}
-          <small>LIBRARY</small>
+          <small>PERSONAL</small>
           {core.slice(4).map(nav)}
         </nav>
-        <button onClick={capture} className="primary">
-          <Plus />
-          Capture
-        </button>
+        <div className="sideArt" aria-hidden>
+          <Mark />
+        </div>
       </aside>
       <main>
         <header>
-          <button onClick={() => go("Memory")}>
-            <Search size={18} /> Find anything
+          <div className="mobileBrand">
+            <Mark />
+            Life OS
+          </div>
+          <button
+            className="finder"
+            aria-label="Find anything"
+            onClick={() => go("Memory")}
+          >
+            <Search size={18} /> <span>Find anything</span>
           </button>
           <div className="tools">
             <ThemeSwitcher />
@@ -194,12 +203,14 @@ function Shell({
 }
 function Hubs({ visible }: { visible: Hub[] }) {
   const { go, rows } = useLife();
+  if (!visible.length) return null;
   return (
     <div className="hubgrid">
       {visible.map((h) => {
         const Icon = icons[h];
         return (
           <button className={"tile " + h} key={h} onClick={() => go(h)}>
+            <Motif hub={h} />
             <span>
               <Icon />
               <ArrowUpRight size={17} />
@@ -259,7 +270,10 @@ function Today({ visible }: { visible: Hub[] }) {
     <>
       <div className="columns">
         <section className="hero">
-          <small>YOUR NEXT STEP</small>
+          <Horizon />
+          <small>
+            <Sparkles size={15} /> Your next step
+          </small>
           {first ? (
             <>
               <h2>{first.title}</h2>
@@ -337,15 +351,20 @@ function Today({ visible }: { visible: Hub[] }) {
           )}
         </section>
         <button className="panel planCard" onClick={() => go("My Plan")}>
-          <small>12-WEEK PLAN</small>
+          <small>
+            12-week plan <ArrowUpRight size={18} />
+          </small>
           <h3>{goal ? "Week " + w + " of 12" : "Choose an outcome"}</h3>
           <p>{goal?.title || "Turn a goal into weekly steps."}</p>
-          <progress max="100" value={progress.percent || 0} />
+          <progress
+            aria-label="Weekly execution"
+            max="100"
+            value={progress.percent || 0}
+          />
           <strong>
             {goal
               ? progress.done + " of " + progress.total + " steps done"
               : "Start planning"}{" "}
-            <ArrowUpRight size={17} />
           </strong>
         </button>
       </div>
@@ -358,7 +377,7 @@ function Today({ visible }: { visible: Hub[] }) {
           Undo completion · {last.title}
         </button>
       )}
-      <div className="tools">
+      <div className="tools dayControls">
         <button
           aria-pressed={light}
           onClick={() => {
@@ -366,6 +385,7 @@ function Today({ visible }: { visible: Hub[] }) {
             show(false);
           }}
         >
+          <Feather size={16} />
           {light ? "Return to my day" : "I’m overwhelmed"}
         </button>
         <select
@@ -380,17 +400,19 @@ function Today({ visible }: { visible: Hub[] }) {
             </option>
           ))}
         </select>
-        <button onClick={() => go("Inbox")}>All actions →</button>
+        <button onClick={() => go("Inbox")}>
+          All actions <ArrowRight size={16} />
+        </button>
       </div>
       {light ? (
         <p>One step at a time. Your plan is unchanged.</p>
       ) : (
         <>
-          <h3>My hubs</h3>
+          {visible.length > 0 && <h3 className="hubTitle">My hubs</h3>}
           <Hubs visible={visible} />
         </>
       )}
-      <div className="panel">
+      <div className="panel agenda">
         <div className="tools">
           <h3>{light ? "Essentials" : "Also on your plate"}</h3>
           {rest.length > 3 && (
@@ -603,7 +625,7 @@ function Library({ page }: { page: string }) {
         )}
       </div>
       {!inbox && (
-        <div className="tools">
+        <div className="tools choices">
           {choices.map((s) => (
             <button
               key={s}

@@ -36,7 +36,8 @@
 }
 .life {
   font:
-    15px/1.5 system-ui,
+    15px/1.5 "DM Sans Variable",
+    system-ui,
     sans-serif;
   min-height: 100dvh;
   background: var(--paper);
@@ -84,9 +85,12 @@
   width: 238px;
   overflow: auto;
   padding: 32px 18px;
-  background: var(--midnight);
+  background: linear-gradient(165deg, var(--midnight), #06261c 85%);
   color: var(--platinum);
   z-index: 1;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
 }
 .brand {
   display: flex;
@@ -94,7 +98,9 @@
   gap: 10px;
   padding: 0 14px 32px;
   font-size: 25px;
-  font-weight: 700;
+  font:
+    500 28px "Fraunces Variable",
+    serif;
   letter-spacing: -1px;
 }
 .brand svg {
@@ -128,7 +134,7 @@
 .life main {
   margin-left: 238px;
   padding: 0 clamp(22px, 4vw, 78px) 80px;
-  max-width: 1570px;
+  max-width: 1500px;
 }
 .life header,
 .life .tools,
@@ -143,24 +149,25 @@
   justify-content: space-between;
 }
 .life header {
-  min-height: 85px;
+  min-height: 72px;
   border-bottom: 1px solid var(--edge);
 }
 .life .heading {
-  padding: 34px 0 22px;
+  padding: 23px 0 19px;
 }
 .life h1,
 .life h2 {
-  font-family: Georgia, serif;
+  font-family: "Fraunces Variable", Georgia, serif;
+  font-weight: 470;
   letter-spacing: -0.04em;
   line-height: 1.09;
 }
 .life h1 {
-  font-size: clamp(40px, 5vw, 62px);
+  font-size: clamp(36px, 4vw, 54px);
   margin-top: 6px;
 }
 .life h2 {
-  font-size: clamp(27px, 3.1vw, 40px);
+  font-size: clamp(26px, 2.35vw, 37px);
   margin: 14px 0;
 }
 .life h3 {
@@ -193,7 +200,7 @@
 .life .hero,
 .lifeDialog {
   background: var(--panel);
-  border-radius: 22px;
+  border-radius: 21px;
   border: 1px solid var(--edge);
   padding: clamp(18px, 2.3vw, 36px);
   min-width: 0;
@@ -204,10 +211,10 @@
 }
 .life .hero {
   position: relative;
-  background:
-    radial-gradient(ellipse at 110% 120%, #743eb0, transparent 65%),
-    var(--amethyst);
-  color: var(--platinum);
+  isolation: isolate;
+  overflow: hidden;
+  background: #2e0c4f;
+  color: #fff;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -262,9 +269,12 @@
   background: var(--panel);
   padding: 18px;
   border-radius: 17px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
 .life .tile span {
-  margin-bottom: 22px;
+  margin-bottom: 14px;
   color: var(--highlight);
 }
 .life .Lifestyle span {
@@ -415,6 +425,7 @@
   .life footer {
     display: flex;
     position: fixed;
+    z-index: 2;
     bottom: 0;
     left: 0;
     right: 0;
@@ -445,9 +456,7 @@
   .life .tools {
     gap: 5px;
   }
-  .life .hero .tools button {
-    padding: 10px;
-  }
+
   .life .box {
     min-height: 32px;
     width: 32px;
@@ -475,4 +484,564 @@
   padding: 10px;
   background: var(--panel);
   color: var(--ink);
+}
+
+/* Navigation and brand */
+.life .mobileBrand {
+  display: none;
+}
+.sideArt {
+  margin-top: auto;
+  height: 190px;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  margin-inline: -18px;
+  margin-bottom: -32px;
+  pointer-events: none;
+}
+.sideArt svg {
+  position: absolute;
+  left: -90px;
+  top: 4px;
+  width: 410px;
+  height: 410px;
+  color: var(--gold);
+  opacity: 0.16;
+  stroke-width: 0.17;
+}
+.life nav button[aria-current] {
+  color: var(--gold);
+  background: #f2b01e17;
+}
+.life header .finder {
+  justify-content: flex-start;
+  background: var(--panel);
+  color: var(--sub);
+  border: 1px solid var(--edge);
+  width: min(350px, 45%);
+}
+.life header .tools {
+  gap: 4px;
+}
+.life header .primary {
+  margin-left: 12px;
+}
+.life .heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.life .heading h1 {
+  order: -1;
+  margin: 0;
+}
+.life .heading small {
+  letter-spacing: 0.08em;
+  text-align: right;
+}
+.life .panel,
+.life .tile {
+  box-shadow: 0 3px 12px #23160d04;
+}
+.life .hero :focus-visible,
+.life aside :focus-visible {
+  outline-color: var(--gold);
+}
+.life .primary,
+.life .hero button {
+  border-radius: 50px;
+  padding-inline: 19px;
+}
+.life button.primary:hover,
+.life .hero button.primary:hover {
+  background: var(--harvest);
+  color: var(--night);
+}
+.life .hero button:not(.primary):hover {
+  background: #ffffff20;
+  color: white;
+}
+
+/* Keep the illustration outside the reading column */
+.life .hero {
+  container-type: inline-size;
+  padding-block: 28px;
+}
+.horizon {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 48%;
+  z-index: -2;
+}
+.life .hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #2e0c4f 32%, #38125c 52%, transparent 79%),
+    linear-gradient(transparent 55%, #23093abc);
+}
+.life .hero small,
+.life .planCard small {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: 0.145em;
+  font-weight: 750;
+}
+.life .hero h2,
+.life .hero p {
+  width: 65%;
+  text-wrap: pretty;
+}
+.life .hero h2 {
+  margin: 17px 0 10px;
+  text-wrap: balance;
+}
+.life .hero p {
+  font-size: 14px;
+  margin: 0 0 7px;
+  color: #f6eafa;
+}
+.life .hero p + p {
+  color: #fff;
+  font-size: 15px;
+}
+.life .hero .tools {
+  margin: 16px 0 0;
+  gap: 4px;
+}
+.life .hero .tools button:not(.primary) {
+  padding-inline: 12px;
+}
+.life .hero > .primary {
+  align-self: flex-start;
+  margin-top: 14px;
+}
+.life .planCard {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+.life .planCard small {
+  justify-content: space-between;
+  color: var(--positive);
+}
+.life .planCard h3,
+.life .hubTitle,
+.life .agenda h3 {
+  font:
+    490 24px "Fraunces Variable",
+    serif;
+  letter-spacing: -0.03em;
+}
+.life .planCard h3 {
+  font-size: clamp(26px, 2.15vw, 34px);
+  margin: 20px 0 4px;
+}
+.life .planCard p {
+  margin: 0;
+  font-size: 16px;
+}
+.life .planCard progress {
+  margin: 25px 0 10px;
+  height: 9px;
+}
+.life .planCard strong {
+  font-size: 14px;
+  color: var(--positive);
+}
+.life .dayControls {
+  margin: 0 0 24px;
+  gap: 9px;
+}
+.life .dayControls :is(button, select),
+.life .choices button {
+  padding: 8px 15px;
+  border: 1px solid var(--edge);
+  border-radius: 32px;
+  font-size: 14px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.life .dayControls button:last-child {
+  margin-left: auto;
+  background: none;
+  border-color: transparent;
+  color: var(--highlight);
+}
+.life :is(.choices, .dayControls) button:is(:hover, [aria-pressed="true"]) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.life .agenda .tools:first-child {
+  margin-top: 0;
+}
+.life .agenda h3 {
+  font-size: 21px;
+}
+.life .row strong {
+  font-weight: 640;
+  font-size: 15px;
+}
+.life .row .grow small {
+  margin-top: 3px;
+}
+.life .box {
+  border-radius: 50%;
+  border-width: 1.5px;
+}
+.life .hubgrid {
+  margin-bottom: 24px;
+}
+.life .tile {
+  --tone: var(--amethyst);
+  background: color-mix(in srgb, var(--tone) 8%, var(--panel));
+  border-color: color-mix(in srgb, var(--tone) 17%, var(--panel));
+}
+.life .tile.Lifestyle {
+  --tone: var(--forest);
+}
+.life .tile.Academic {
+  --tone: var(--terracotta);
+}
+.life .tile.Control {
+  --tone: #99600a;
+}
+.dark .life .tile.Productivity {
+  --tone: #c499ff;
+}
+.dark .life .tile.Lifestyle {
+  --tone: #85d2ac;
+}
+.dark .life .tile.Academic {
+  --tone: #ff9e75;
+}
+.dark .life .tile.Control {
+  --tone: var(--gold);
+}
+.life .tile .motif {
+  position: absolute;
+  bottom: -3px;
+  right: 0;
+  width: 44%;
+  max-height: 105px;
+  z-index: -1;
+  color: var(--tone);
+  opacity: 0.24;
+}
+.life .tile span {
+  color: var(--tone);
+  align-items: start;
+}
+.life .tile span svg:first-child {
+  border-radius: 12px;
+  padding: 9px;
+  width: 40px;
+  height: 40px;
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+}
+.life .tile small {
+  color: var(--tone);
+  letter-spacing: 0;
+  font-size: 13px;
+  text-transform: none;
+  margin-top: 1px;
+}
+.life .tile strong {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.life .tile:hover {
+  background: color-mix(in srgb, var(--tone) 13%, var(--panel));
+  border-color: var(--tone);
+}
+.life .weeks button {
+  border-radius: 50%;
+  width: 42px;
+  padding: 0;
+  white-space: nowrap;
+  height: 42px;
+}
+.life .weeks [aria-pressed="true"] {
+  background: var(--highlight);
+  color: var(--panel);
+}
+.life .planCard:hover {
+  background: var(--panel);
+  border-color: var(--positive);
+}
+@container (max-width:470px) {
+  .life .hero .tools {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 0;
+  }
+  .life .hero .tools button:last-child {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+}
+@media (max-width: 1090px) {
+  .life .planCard {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    padding: 18px 22px;
+  }
+  .life .planCard small,
+  .life .planCard progress {
+    grid-column: 1/-1;
+  }
+  .life .planCard h3 {
+    margin: 2px 0;
+    font-size: 21px;
+  }
+  .life .planCard p {
+    grid-column: 1/-1;
+    font-size: 14px;
+  }
+  .life .planCard strong {
+    grid-row: 2;
+    grid-column: 2;
+    font-size: 13px;
+  }
+  .life .planCard progress {
+    margin: 6px 0 0;
+    height: 6px;
+  }
+  .life .hero {
+    min-height: 0;
+  }
+}
+@media (max-width: 820px) {
+  .life .mobileBrand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font:
+      500 22px "Fraunces Variable",
+      serif;
+    letter-spacing: -0.045em;
+    margin-right: auto;
+  }
+  .mobileBrand svg {
+    color: var(--positive);
+    width: 30px;
+  }
+  .life header {
+    justify-content: end;
+    min-height: 58px;
+    gap: 0;
+  }
+  .life header .tools {
+    margin: 0;
+    gap: 0;
+  }
+  .life header .finder span {
+    display: none;
+  }
+  .life header .finder,
+  .life header .tools button {
+    width: 42px;
+    padding: 0;
+    justify-content: center;
+    background: none;
+    color: var(--ink);
+    border: none;
+  }
+  .life .heading small {
+    font-size: 10px;
+    max-width: 46%;
+  }
+  .life .heading h1 {
+    font-size: clamp(28px, 8vw, 36px);
+  }
+  .life .dayControls {
+    gap: 5px;
+    margin-bottom: 18px;
+  }
+  .life .dayControls :is(button, select) {
+    font-size: 13px;
+    min-height: 40px;
+    padding: 7px 10px;
+  }
+  .life .dayControls button:last-child {
+    padding-inline: 6px;
+  }
+  .life .tile strong {
+    font-size: 15px;
+  }
+  .life .tile span {
+    margin-bottom: 8px;
+  }
+  .life .tile span svg:first-child {
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+  }
+  .life .hubgrid {
+    margin-bottom: 16px;
+  }
+  .life .hero {
+    padding-block: 20px;
+  }
+  .life .columns {
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .life .hubTitle {
+    font-size: 21px;
+    margin-top: 0;
+  }
+  .life footer {
+    box-shadow: 0 -4px 16px #24163908;
+  }
+  .life footer .primary {
+    border-radius: 50%;
+    height: 52px;
+  }
+}
+@media (max-width: 540px) {
+  .life .hero h2 {
+    font-size: 25px;
+    margin: 12px 0;
+    width: 72%;
+  }
+  .life .hero p {
+    width: 100%;
+    font-size: 13px;
+  }
+  .life .hero p + p {
+    font-size: 14px;
+  }
+  .life .hero:before {
+    background:
+      linear-gradient(90deg, #2e0c4f 34%, #38125c 51%, transparent 80%),
+      linear-gradient(transparent 22%, #2e0c4f 62%);
+  }
+  .horizon {
+    width: 56%;
+    height: 175px;
+    right: -14px;
+  }
+  .life .hero .tools {
+    display: flex;
+    gap: 0;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+  .life .hero .tools button,
+  .life .hero .tools button:not(.primary) {
+    font-size: 13px;
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  .life .hero .tools .primary {
+    padding-inline: 13px;
+  }
+  .life .planCard {
+    padding: 15px 18px;
+  }
+  .life .dayControls button:last-child {
+    padding-inline: 3px;
+  }
+  .life .dayControls svg {
+    display: none;
+  }
+  .life .heading {
+    padding: 16px 0;
+  }
+}
+
+.life article .tools input[name="actual"] {
+  min-width: 0;
+  width: 6.5em;
+}
+.life article .tools button:not([type]) {
+  background: var(--soft);
+}
+.life .row small:last-of-type {
+  font-variant-numeric: tabular-nums;
+}
+.life .hero .tools .primary:focus-visible {
+  outline-offset: 3px;
+}
+@media (max-width: 540px) {
+  .life article .tools input[name="actual"] {
+    flex: 1;
+    width: 64px;
+  }
+  .life article .tools button {
+    padding-inline: 10px;
+  }
+  .life .weeks {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .life .weeks button {
+    width: 100%;
+    border-radius: 12px;
+  }
+  .life .dayControls :is(button, select) {
+    padding-inline: 8px;
+  }
+  .life .row {
+    gap: 6px;
+  }
+  .life .row > small {
+    max-width: 60px;
+  }
+  .life .row > svg {
+    display: none;
+  }
+  .life .heading {
+    flex-wrap: wrap;
+  }
+  .life .heading small {
+    max-width: none;
+  }
+  .life .heading h1 {
+    font-size: 30px;
+  }
+  .life .tile {
+    padding: 12px;
+  }
+  .life .tile .motif {
+    opacity: 0.15;
+  }
+}
+@media (max-width: 375px) {
+  .life .heading small {
+    font-size: 9px;
+  }
+  .life .dayControls :is(button, select) {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .life .hero .tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .life .hero .tools button:last-child {
+    grid-column: auto;
+    justify-self: stretch;
+  }
+  .life .planCard strong {
+    font-size: 12px;
+  }
+  .life .planCard h3 {
+    font-size: 18px;
+  }
+  .life .tile strong {
+    font-size: 14px;
+  }
 }
