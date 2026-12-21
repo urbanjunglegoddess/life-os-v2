@@ -438,7 +438,11 @@ function Today({ visible }: { visible: Hub[] }) {
           </>
         )}
       </div>
-      <button onClick={() => go("Journal")}>Reflect on today →</button>
+      <button className="reflect" onClick={() => go("Journal")}>
+        <Feather size={18} aria-hidden />
+        Reflect on today
+        <ArrowRight size={16} aria-hidden />
+      </button>
     </>
   );
 }

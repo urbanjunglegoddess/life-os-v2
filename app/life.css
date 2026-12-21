@@ -396,6 +396,21 @@
   border: 1px solid var(--ember);
   border-radius: 14px;
 }
+.life button.reflect {
+  min-height: 48px;
+  padding: 12px 22px;
+  gap: 12px;
+  border-radius: 50px;
+  background: var(--forest);
+  color: var(--sand);
+}
+.life button.reflect:hover {
+  background: var(--midnight);
+  color: var(--sand);
+}
+.life .reflect svg:first-child {
+  color: var(--gold);
+}
 .life footer {
   display: none;
 }
@@ -408,6 +423,9 @@
   }
 }
 @media (max-width: 820px) {
+  .life button.reflect {
+    width: 100%;
+  }
   .life aside,
   .life header .primary {
     display: none;
