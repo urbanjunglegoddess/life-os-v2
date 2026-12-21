@@ -148,7 +148,7 @@ export async function syncNotion(
   if (runError) throw new Error(runError.message);
 
   try {
-    const { rows, truncated } = await fetchNotionItems(
+    const { rows } = await fetchNotionItems(
       new Client({ auth: token }),
       startedAt,
     );
@@ -156,24 +156,6 @@ export async function syncNotion(
       const { error } = await supabase
         .from("notion_items")
         .upsert(rows.slice(i, i + UPSERT_CHUNK), { onConflict: "user_id,id" });
-      if (error) throw new Error(error.message);
-    }
-    // Database rows are no longer stored; clear any from earlier syncs.
-    {
-      const { error } = await supabase
-        .from("notion_items")
-        .delete()
-        .eq("object", "page")
-        .in("parent_type", ["data_source_id", "database_id"]);
-      if (error) throw new Error(error.message);
-    }
-    // A complete pass saw everything still shared with the integration, so
-    // anything it did not touch has been deleted or unshared in Notion.
-    if (!truncated) {
-      const { error } = await supabase
-        .from("notion_items")
-        .delete()
-        .lt("synced_at", startedAt);
       if (error) throw new Error(error.message);
     }
     await supabase

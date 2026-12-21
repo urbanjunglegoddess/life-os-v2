@@ -18,10 +18,10 @@ export async function syncNotionAction(): Promise<SyncState> {
   }
   try {
     const count = await syncNotion(supabase, token);
-    revalidatePath("/");
+    revalidatePath("/archive");
     return { message: `Synced ${count} items.` };
   } catch (err) {
-    revalidatePath("/");
+    revalidatePath("/archive");
     return {
       error: err instanceof Error ? err.message : "Notion sync failed.",
     };
