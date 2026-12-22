@@ -10,7 +10,7 @@ insert into auth.users values ('${a}'), ('${b}');
 create function auth.uid() returns uuid language sql stable as $$select current_setting('app.uid')::uuid$$;
 grant usage on schema auth to authenticated;`);
 await db.exec(
-  readFileSync("supabase/migrations/20261221000000_life.sql", "utf8"),
+  readFileSync("supabase/migrations/20261221120807_life.sql", "utf8"),
 );
 const login = (u) => db.exec(`set role authenticated; set app.uid='${u}'`);
 const op = crypto.randomUUID();
