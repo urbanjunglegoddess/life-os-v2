@@ -42,7 +42,8 @@ You need the project's database connection string (Dashboard → Connect → *Se
 export DB_URL='postgresql://…'   # session pooler URL, typed into the terminal
 mkdir -p backup
 pg_dump "$DB_URL" -Fc -n public -f backup/app.dump
-pg_dump "$DB_URL" --data-only -t auth.users -t auth.identities -t supabase_migrations.schema_migrations -f backup/platform-data.sql
+pg_dump "$DB_URL" --data-only -t auth.users -t auth.identities -f backup/auth-data.sql
+pg_dump "$DB_URL" -t supabase_migrations.schema_migrations -f backup/ledger.sql
 tar -cf - backup | age -p -o life-os-$(date +%F).tar.age   # or gpg --symmetric --cipher-algo AES256
 rm -rf backup
 ```
@@ -58,7 +59,8 @@ Supabase's own daily backups (Pro plan and up) are a second line of defence. The
 3. Load Auth and the migration ledger first, then the app:
 
    ```bash
-   psql "$STAGING_URL" -v ON_ERROR_STOP=1 -f backup/platform-data.sql
+   psql "$STAGING_URL" -v ON_ERROR_STOP=1 -f backup/auth-data.sql
+   psql "$STAGING_URL" -v ON_ERROR_STOP=1 -c "create schema if not exists supabase_migrations" -f backup/ledger.sql
    pg_restore -l backup/app.dump | grep -v ' SCHEMA - public ' > list
    pg_restore --exit-on-error -L list -d "$STAGING_URL" backup/app.dump
    ```
@@ -73,7 +75,19 @@ Supabase's own daily backups (Pro plan and up) are a second line of defence. The
    pg_restore --exit-on-error -L acl -d "$STAGING_URL" backup/app.dump
    ```
 
-5. Reconcile: run the queries in the rehearsal's reconcile step against both projects and compare row counts. They must match.
+5. Reconcile: run this in the SQL editor of **both** projects. Every number must match.
+
+   ```sql
+   select 'users', count(*) from auth.users
+   union all select 'identities', count(*) from auth.identities
+   union all select 'notion_items', count(*) from public.notion_items
+   union all select 'sync_runs', count(*) from public.sync_runs
+   union all select 'life_records', count(*) from public.life_records
+   union all select 'life_changes', count(*) from public.life_changes
+   union all select 'migrations', count(*) from supabase_migrations.schema_migrations
+   union all select 'rls tables', count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and relrowsecurity
+   union all select 'policies', count(*) from pg_policies where schemaname = 'public';
+   ```
 6. Point a preview deployment at staging, sign in as a real user and check records, the weekly view and the journal unlock.
 
 ## Roll back a failed upgrade
